@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora Solar Off-Grid — Quantas baterias e painéis você precisa?</title>
+<style>
+  :root{--bg:#0f172a;--card:#1e293b;--txt:#f1f5f9;--mut:#94a3b8;--acc:#facc15;--acc2:#38bdf8}
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt)}
+  main{max-width:760px;margin:0 auto;padding:24px 16px 48px}
+  h1{font-size:1.7rem;line-height:1.2} h1 span{color:var(--acc)}
+  .sub{color:var(--mut)} .card{background:var(--card);border-radius:16px;padding:20px;margin:16px 0}
+  label{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #334155;cursor:pointer}
+  label small{color:var(--mut);display:block}
+  select,input[type=number]{background:#0f172a;color:var(--txt);border:1px solid #475569;border-radius:8px;padding:8px}
+  .row{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px}
+  .result{font-size:1.15rem;line-height:1.6} .result b{color:var(--acc);font-size:1.5rem}
+  .warn{color:var(--mut);font-size:.9rem} a{color:var(--acc2)}
+</style>
+</head>
+<body>
+<main>
+  <h1>☀️ Calculadora Solar <span>Off-Grid</span></h1>
+  <p class="sub">Marque o que você quer ligar e veja quantas baterias de 100Ah e painéis de 450W precisa. A mesma conta dos vídeos do canal <b>Energia Solar na Prática</b>.</p>
+
+  <div class="card" id="aparelhos"></div>
+
+  <div class="card">
+    <div class="row">
+      <label style="border:0">Tipo de bateria
+        <select id="tipo"><option value="chumbo">Chumbo comum (50% utilizável)</option><option value="litio">Lítio (90% utilizável)</option></select>
+      </label>
+      <label style="border:0">Dias de autonomia
+        <input type="number" id="autonomia" value="1" min="1" max="7">
+      </label>
+    </div>
+    <p class="result" id="resultado"></p>
+    <p class="warn">⚠️ Estimativa educacional. Geladeira e outros motores pedem inversor senoidal pura com pico alto na partida. Instalação deve ser feita por profissional qualificado.</p>
+  </div>
+  <p class="warn">Feito por João Paulo Moreira · <a href="https://github.com/JoaoPaulloSilva">GitHub</a></p>
+</main>
+<script src="calc.js"></script>
+<script>
+  const box = document.getElementById('aparelhos');
+  APARELHOS.forEach((a,i)=>{
+    const l=document.createElement('label');
+    l.innerHTML=`<span><input type="checkbox" data-i="${i}" ${i===0?'checked':''}> ${a.nome}<small>${a.nota}</small></span><span>${a.whDia.toLocaleString('pt-BR')} Wh/dia</span>`;
+    box.appendChild(l);
+  });
+  function atualizar(){
+    const wh=[...box.querySelectorAll('input:checked')].reduce((s,c)=>s+APARELHOS[c.dataset.i].whDia,0);
+    const r=document.getElementById('resultado');
+    if(!wh){r.textContent='Marque pelo menos um aparelho.';return;}
+    const d=dimensionar({whDia:wh,tipoBateria:document.getElementById('tipo').value,autonomiaDias:+document.getElementById('autonomia').value||1});
+    r.innerHTML=`Consumo: <b>${wh.toLocaleString('pt-BR')} Wh/dia</b><br>🔋 Baterias 12V 100Ah: <b>${d.baterias}</b><br>☀️ Painéis de 450W: <b>${d.paineis}</b> <small>(~5h de sol bom/dia, com folga pra dia nublado conte +1)</small>`;
+  }
+  document.addEventListener('change',atualizar); atualizar();
+</script>
+</body>
+</html>
